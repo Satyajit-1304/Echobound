@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECHOBOUND — The Time Fracture</title>
+<style>
+:root{--cyan:#76f3ff;--gold:#ffd477;--bg:#080d1d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0%,#1d3157 0,#080d1d 55%);color:#eef7ff;font:16px/1.5 system-ui,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{letter-spacing:.22em;color:var(--cyan);font-weight:900}.pill{border:1px solid #46617e;border-radius:99px;padding:5px 12px;color:#b9d5eb;font-size:12px}
+h1{font-size:clamp(38px,8vw,72px);line-height:.95;margin:32px 0 12px;letter-spacing:-.05em}
+h1 span{color:var(--cyan);text-shadow:0 0 25px #76f3ff66}
+.sub{color:#b9cbe0;max-width:650px}.panel{margin-top:24px;background:#101b30dd;border:1px solid #355071;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.stat{background:#0a1426;border:1px solid #29415e;padding:8px 13px;border-radius:12px;color:#bcd1e7}.stat b{color:white}
+.scene{font-size:18px;min-height:100px;color:#e5f3ff}.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+button{cursor:pointer;border:1px solid #54728e;border-radius:13px;padding:13px 15px;background:linear-gradient(135deg,#1c3554,#14233d);color:#f5fbff;font-weight:700;text-align:left;transition:.2s}
+button:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 8px 25px #76f3ff22}button:focus-visible{outline:3px solid var(--gold)}
+.small{font-size:13px;color:#9fb4ca}.bar{height:8px;background:#091323;border-radius:9px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#65dfff,#b7a4ff);width:0;transition:.4s}
+#ending{display:none}.footer{color:#7991aa;text-align:center;font-size:12px;padding:24px}
+@media(max-width:600px){.choices{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">✦ ECHOBOUND</div><div class="pill">A TIME-BENDING MINI ADVENTURE</div></div>
+<h1>ONE WORLD.<br><span>INFINITE</span> CONSEQUENCES.</h1>
+<p class="sub">A mysterious signal is tearing time apart. Your choices decide what survives. There is no perfect path — only the one you create.</p>
+<div class="stats"><div class="stat">⏳ Timeline: <b id="era">Present</b></div><div class="stat">◆ Echo energy: <b id="energy">3</b></div><div class="stat">✦ World stability: <b id="stability">70%</b></div></div>
+<div class="bar"><i id="meter" style="width:70%"></i></div>
+<section class="panel" id="game">
+<div class="pill" id="chapter">CHAPTER 01 · THE FIRST ECHO</div>
+<h2 id="title">The city that forgot tomorrow</h2>
+<div class="scene" id="scene">At midnight, every clock in Asterfall stops. Above the silent city, a blue crack opens in the sky. A voice speaks from inside it: “You have one chance to change what happened.” In your hand are two objects: a glass compass pointing backward, and a warm key humming like a heartbeat.</div>
+<div class="choices" id="choices">
+<button onclick="choose(0)">Use the compass to enter the past <span class="small">— discover the origin of the fracture</span></button>
+<button onclick="choose(1)">Use the key to unlock the future <span class="small">— see what the city becomes</span></button>
+</div>
+</section>
+<section class="panel" id="ending"><div class="pill">YOUR TIMELINE · COMPLETE</div><h2 id="endTitle">A new echo begins</h2><p id="endText"></p><button onclick="restart()">↻ Play a different timeline</button></section>
+<p class="footer">ECHOBOUND · A choice-driven prototype · Made for curious explorers</p>
+</main>
+<script>
+const chapters=[
+{era:"Past",title:"The memory beneath the ruins",text:"The compass pulls you into an older Asterfall. Beneath the city, you find a machine built to store memories. It is breaking because one memory has been erased.",opts:["Restore the memory, even if it changes your own past","Take the machine's power and seal the fracture"],result:["A forgotten promise returns. The machine steadies, but your future becomes uncertain.","The fracture shrinks instantly. Somewhere, a memory disappears forever."],delta:[12,5],energy:[-1,1]},
+{era:"Future",title:"The city beyond the crack",text:"The key opens a door into a possible future. Asterfall floats among the stars, but its people have forgotten the sky ever existed.",opts:["Give the people their memories of the sky","Keep the peaceful future and close the door"],result:["The stars return to their stories. The city begins to remember who it was.","Peace remains — but the truth stays hidden behind the door."],delta:[8,-4],energy:[1,0]},
+{era:"Fracture",title:"The keeper of lost seconds",text:"A figure made of blue light appears. “Time is not broken,” it says. “It is waiting for someone to choose what matters.” The figure offers you one final decision.",opts:["Join the echoes and repair time together","Break the loop and let the world choose its future"],result:["You become the keeper of echoes. Every lost moment finds its way home.","The loop ends. No one controls tomorrow — not even time itself."],delta:[15,3],energy:[-1,0]}
+];
+let step=0,stability=70,energy=3,history=[];
+function choose(n){let c=chapters[step];history.push(n);stability=Math.max(0,Math.min(100,stability+c.delta[n]));energy=Math.max(0,energy+c.energy[n]);document.getElementById("stability").textContent=stability+"%";document.getElementById("energy").textContent=energy;document.getElementById("meter").style.width=stability+"%";
+if(step===2){finish(c,n);return}step++;show()}
+function show(){let c=chapters[step];document.getElementById("era").textContent=c.era;document.getElementById("chapter").textContent="CHAPTER 0"+(step+1)+" · THE ECHO DEEPENS";document.getElementById("title").textContent=c.title;document.getElementById("scene").textContent=c.text;document.getElementById("choices").innerHTML=c.opts.map((o,i)=>`<button onclick="choose(${i})">${o}</button>`).join("")}
+function finish(c,n){document.getElementById("game").style.display="none";let e=document.getElementById("ending");e.style.display="block";let title=stability>=80?"THE BRIGHT TIMELINE":stability>=55?"THE BALANCED ECHO":"THE WILD TOMORROW";document.getElementById("endTitle").textContent=title;document.getElementById("endText").textContent=c.result[n]+" Your timeline ended with "+stability+"% world stability and "+energy+" echo energy. Choices made: "+history.map(x=>x===0?"A":"B").join(" → ")+". Every path tells a different story."}
+function restart(){step=0;stability=70;energy=3;history=[];document.getElementById("ending").style.display="none";document.getElementById("game").style.display="block";document.getElementById("era").textContent="Present";document.getElementById("stability").textContent="70%";document.getElementById("energy").textContent="3";document.getElementById("meter").style.width="70%";document.getElementById("chapter").textContent="CHAPTER 01 · THE FIRST ECHO";document.getElementById("title").textContent="The city that forgot tomorrow";document.getElementById("scene").textContent="At midnight, every clock in Asterfall stops. Above the silent city, a blue crack opens in the sky. A voice speaks from inside it: “You have one chance to change what happened.” In your hand are two objects: a glass compass pointing backward, and a warm key humming like a heartbeat.";document.getElementById("choices").innerHTML='<button onclick="choose(0)">Use the compass to enter the past <span class="small">— discover the origin of the fracture</span></button><button onclick="choose(1)">Use the key to unlock the future <span class="small">— see what the city becomes</span></button>'}
+</script></body></html>
